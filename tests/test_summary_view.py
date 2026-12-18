@@ -27,7 +27,7 @@ def test_summary_numeric_minmax(db_session):
     save(db_session, 9, "999", "final", NOW + timedelta(hours=1))
 
     (row,) = summary_rows(db_session)
-    # The notebook compared strings, which made "9" > "100" and "999" > "1000".
+    # Comparing as strings (as the original Snowflake job did) would make "9" > "100".
     assert (row["min_inventory"], row["max_inventory"]) == (9, 100)
     assert (row["min_price"], row["max_price"]) == (Decimal("999"), Decimal("1000"))
 

@@ -3,7 +3,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-.ipynb_checkpoints/
 deadant-skills-bundle/
 .superpowers/
 .DS_Store

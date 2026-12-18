@@ -7,14 +7,11 @@ from functools import lru_cache
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 @dataclass(frozen=True)
 class City:
     slug: str  # as in https://in.bookmyshow.com/explore/events-{slug}
     region_code: str  # BookMyShow region code (GET /api/explore/v1/discover/regions)
-
-    @property
-    def listing_url(self) -> str:
-        return f"https://in.bookmyshow.com/explore/events-{self.slug}?categories=comedy-shows"
 
 
 # The JSON API behind the explore pages (found in BookMyShow's web app, Dec 2026).

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from bms_scraper.config import CITIES, FINAL_WINDOW, City, Settings, normalize_database_url
+from bms_scraper.config import CITIES, FINAL_WINDOW, Settings, normalize_database_url
 
 
 @pytest.mark.parametrize(
@@ -58,9 +58,6 @@ def test_cities():
         ("bengaluru", "BANG"),
         ("hyderabad", "HYD"),
     ]
-    assert City("mumbai", "MUMBAI").listing_url == (
-        "https://in.bookmyshow.com/explore/events-mumbai?categories=comedy-shows"
-    )
 
 
 def test_final_window():
