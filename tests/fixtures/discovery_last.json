@@ -1,0 +1,32 @@
+{
+ "scrollId": null,
+ "pageId": null,
+ "isStaticResponse": null,
+ "requestedPathname": null,
+ "requestedSearch": null,
+ "listings": [
+  {
+   "id": "listing-desktop-1",
+   "type": "flexbox",
+   "cards": [
+    {
+     "id": "EG00530748",
+     "type": "vertical",
+     "ctaUrl": "https://in.bookmyshow.com/events/corporate-janta-party/etoxy4numw",
+     "seoText": "Corporate Janta Party"
+    },
+    {
+     "id": "EG00530198",
+     "type": "vertical",
+     "ctaUrl": "https://in.bookmyshow.com/events/am-i-audible/et7g3ukiy9",
+     "seoText": "Am I Audible?"
+    }
+   ]
+  },
+  {
+   "id": "listing-desktop-2",
+   "type": "flexbox",
+   "cards": []
+  }
+ ]
+}

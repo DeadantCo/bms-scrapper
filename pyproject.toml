@@ -1,0 +1,32 @@
+[project]
+name = "bms-scraper"
+version = "0.1.0"
+description = "Daily BookMyShow comedy-event scraper that writes snapshots to Postgres"
+authors = [
+    { name = "sanket-asmi", email = "sanket@asmiai.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2",
+]
+
+[project.scripts]
+bms-scraper = "bms_scraper.run:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

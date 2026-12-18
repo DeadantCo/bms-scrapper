@@ -1,0 +1,39 @@
+{
+ "scrollId": "0d1ed00d-3b45-4882-90a9-13c8a1db9151",
+ "pageId": "1",
+ "isStaticResponse": null,
+ "requestedPathname": null,
+ "requestedSearch": null,
+ "listings": [
+  {
+   "id": "listing-desktop-1",
+   "type": "flexbox",
+   "cards": [
+    {
+     "id": "EG00482531",
+     "type": "vertical",
+     "ctaUrl": "https://in.bookmyshow.com/events/stupid-philosophy-ft-anand-rathnam/ET00485136",
+     "seoText": "Spreading Negativity - Ft. Anand Rathnam"
+    },
+    {
+     "id": "EG00418923",
+     "type": "vertical",
+     "ctaUrl": "https://in.bookmyshow.com/events/chirag-panjwani-live/ET00420747",
+     "seoText": "Chirag Panjwani Live"
+    }
+   ]
+  },
+  {
+   "id": "listing-desktop-2",
+   "type": "flexbox",
+   "cards": [
+    {
+     "id": "EG00331202",
+     "type": "vertical",
+     "ctaUrl": "https://in.bookmyshow.com/events/gaurav-kapoor-live-bengaluru/ET00331714",
+     "seoText": "Gaurav Kapoor Presents: BUNTY"
+    }
+   ]
+  }
+ ]
+}
