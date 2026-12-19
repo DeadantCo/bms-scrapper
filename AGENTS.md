@@ -6,7 +6,7 @@ The single source of instructions for every coding agent and contributor. `CLAUD
 
 A run-once Python 3.12 service (`python -m bms_scraper`, managed by uv) that a Railway cron starts daily at 09:00 IST. It lists the BookMyShow comedy events for NCR, Mumbai, Bengaluru and Hyderabad, decides which shows need a snapshot, reads each event page, writes to Postgres and exits. No frontend, no API.
 
-Flow: `listing` (discovery API → event URLs) → `decide` (initial / final / skip) → `event` (JSON-LD → records) → `db` (Postgres).
+Flow: `migrate` (Alembic upgrade to head; a no-op when current) → `listing` (discovery API → event URLs) → `decide` (initial / final / skip) → `event` (JSON-LD → records) → `db` (Postgres).
 
 - **Snapshot rule:** a URL never seen before gets `initial`. A known URL with a show date starting within the next 24 h and no `final` yet gets `final`, and only the dates inside that window are saved as `final`. Everything else is skipped. All times are UTC.
 - **Counters per run** (`scrape_run`):
@@ -22,9 +22,10 @@ Flow: `listing` (discovery API → event URLs) → `decide` (initial / final / s
   - `source.py`: BookMyShow source and Cloudflare challenge detection.
   - `listing.py`, `event.py`, `decide.py`: pure parsing and decision logic.
   - `db.py`: models and repository functions.
-  - `run.py`: orchestration and `main`.
+  - `run.py`: orchestration and `main` (applies migrations, then scrapes).
+  - `migrate.py`: `upgrade_database`, Alembic's upgrade run from code (no `alembic.ini`, so the service's logging stays intact).
   - `probe.py`: reachability check.
-- `migrations/`: Alembic. Views are created in revisions `0002`/`0003` (`event_ticket_summary`).
+- `migrations/`: Alembic. Views are created in revisions `0002`/`0003` (`event_ticket_summary`). Applied automatically at the start of every run. `alembic.ini` exists only for the CLI (`uv run alembic …`) during development.
 - `tests/`: pytest. DB tests need `TEST_DATABASE_URL` and are skipped without it. `tests/fixtures/` holds trimmed real BookMyShow pages and API responses (captured 2026-12-18).
 
 ## BookMyShow facts the code depends on (verified 2026-12-18)
@@ -74,8 +75,8 @@ uv run python -m bms_scraper.probe                 # live: can this machine reac
 ```bash
 cp .env.example .env          # defaults work for local Postgres; PROXY_URL optional
 createdb bms && createdb bms_test
-uv sync && uv run alembic upgrade head
-MAX_EVENTS=10 uv run python -m bms_scraper   # capped run
+uv sync
+MAX_EVENTS=10 uv run python -m bms_scraper   # capped run; creates/upgrades the schema first
 ```
 
 macOS note: if `import bms_scraper` fails under `uv run`, the editable-install `.pth` file in `.venv` got the `hidden` flag, which Python 3.12 skips (this can recur under `~/Documents`). Run `chflags -R nohidden .venv`, or prefix the command with `PYTHONPATH=src`. Alembic and pytest add `src` to the path themselves.
@@ -85,7 +86,7 @@ macOS note: if `import bms_scraper` fails under `uv run`, the editable-install `
 Configured in the Railway dashboard. Repo: `DeadantCo/bms-scrapper`, branch `main` (deploys on push). Builder: Railpack (default), which reads Python 3.12 from `.python-version` and installs from `uv.lock`.
 
 1. **Check reachability first:** start command `uv run python -m bms_scraper.probe`. It needs no database and exits 0 only if a listing and an event page both work from Railway's IPs. On 403 or a challenge, set `PROXY_URL` and probe again.
-2. **Start command:** `uv run alembic upgrade head && uv run python -m bms_scraper`.
+2. **Start command:** `uv run python -m bms_scraper`. Each run applies any pending migrations first, which builds a new database on its first run. If a migration fails, the run exits 1 without scraping.
 3. **Cron schedule:** `30 3 * * *` (UTC, so 09:00 IST). Railway skips a run while the previous one is still active.
 4. **Restart policy:** Never.
 5. **Variables:**

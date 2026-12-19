@@ -219,7 +219,15 @@ class FakeSettings:
     max_events = 3
 
 
-def test_main_runs_and_maps_status(monkeypatch):
+@pytest.fixture
+def migrations(monkeypatch):
+    """Records upgrade_database calls instead of touching a database."""
+    calls = []
+    monkeypatch.setattr(run_module, "upgrade_database", lambda url: calls.append(url))
+    return calls
+
+
+def test_main_runs_and_maps_status(monkeypatch, migrations):
     captured = {}
 
     def fake_run(source, session_factory, now, max_events=None):
@@ -236,7 +244,7 @@ def test_main_runs_and_maps_status(monkeypatch):
     assert hasattr(captured["source"], "list_event_urls")
 
 
-def test_main_logs_never_contain_proxy_credentials(monkeypatch, caplog):
+def test_main_logs_never_contain_proxy_credentials(monkeypatch, caplog, migrations):
     class ProxySettings(FakeSettings):
         proxy_url = "http://user:s3cret@proxy.example:8080"
 
@@ -336,3 +344,27 @@ def test_a_success_resets_the_failure_streak(db_session_factory, monkeypatch):
              a: FetchError("timed out"), b: event_html(b, NOW + timedelta(days=2)), c: FetchError("timed out")}
     summary = do_run(db_session_factory, FakeSource(pages))
     assert (summary.status, summary.urls_scraped, summary.urls_failed) == ("succeeded", 1, 2)
+
+
+def test_main_migrates_before_scraping(monkeypatch, migrations):
+    order = []
+    monkeypatch.setattr(run_module, "upgrade_database", lambda url: order.append(("migrate", url)))
+    monkeypatch.setattr(run_module, "get_settings", lambda: FakeSettings())
+    monkeypatch.setattr(
+        run_module, "run",
+        lambda *a, **k: order.append(("run", None)) or RunSummary(1, "succeeded", 1, 1, 0, 0),
+    )
+    assert main() == 0
+    assert order == [("migrate", FakeSettings.database_url), ("run", None)]
+
+
+def test_main_does_not_scrape_when_migration_fails(monkeypatch):
+    def broken_migration(url):
+        raise RuntimeError("database unreachable")
+
+    ran = []
+    monkeypatch.setattr(run_module, "upgrade_database", broken_migration)
+    monkeypatch.setattr(run_module, "get_settings", lambda: FakeSettings())
+    monkeypatch.setattr(run_module, "run", lambda *a, **k: ran.append(1))
+    assert main() == 1
+    assert ran == []

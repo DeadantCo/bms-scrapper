@@ -14,6 +14,7 @@ from bms_scraper.db import finish_run, load_known, make_engine, make_session_fac
 from bms_scraper.decide import decide_load_state, in_final_window
 from bms_scraper.event import NoEventData, parse_events
 from bms_scraper.http import FetchError, PoliteClient
+from bms_scraper.migrate import upgrade_database
 from bms_scraper.source import BmsSource, Source
 
 log = logging.getLogger("bms_scraper")
@@ -178,6 +179,7 @@ def main() -> int:
 
     try:
         settings = get_settings()
+        upgrade_database(settings.database_url)
         engine = make_engine(settings.database_url)
         log.info("starting run: proxy=%s, %.1fs between requests",
                  "on" if settings.proxy_url else "off", settings.request_interval_seconds)
